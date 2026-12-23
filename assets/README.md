@@ -28,6 +28,9 @@
 |---|---|---|---|---|
 | <img src="buttons/start.png" height="64"> | `start.png` | Start | 376×109 | ○ |
 | <img src="buttons/retry.png" height="64"> | `retry.png` | Retry | 353×106 | ○ |
+| <img src="buttons/next.png" height="64"> | `next.png` | Next (빈 판에 글자를 새김) | 376×109 | ○ |
+| <img src="buttons/resume.png" height="64"> | `resume.png` | Resume (빈 판에 글자를 새김) | 376×109 | ○ |
+| <img src="buttons/home.png" height="64"> | `home.png` | Home (빈 판에 글자를 새김) | 348×101 | ○ |
 | <img src="buttons/menu.png" height="64"> | `menu.png` | Menu | 348×101 | ○ |
 | <img src="buttons/pause.png" height="64"> | `pause.png` | 일시정지 | 111×108 | ○ |
 | <img src="buttons/sound.png" height="64"> | `sound.png` | 소리 | 108×107 | ○ |
@@ -74,3 +77,26 @@
 | <img src="parts/navy_plain.png" height="64"> | `navy_plain.png` | 남색 바탕(이전 이미지) | 601×288 | ○ |
 | <img src="parts/paper.png" height="64"> | `paper.png` | 종이 질감(이전 이미지) | 360×240 | ○ |
 | <img src="parts/ribbon.png" height="64"> | `ribbon.png` | 리본(이전 이미지) | 452×138 | ○ |
+
+## 스테이지 선택 (`stage/`)
+
+| 미리보기 | 파일 | 내용 | 크기 | 사용 |
+|---|---|---|---|---|
+| <img src="stage/stage_bg.png" height="64"> | `stage_bg.png` | 타일을 지운 배경판 | 1199×1312 | ○ |
+| <img src="stage/tile_open.png" height="64"> | `tile_open.png` | 열린 타일 | 176×183 | ○ |
+| <img src="stage/tile_lock.png" height="64"> | `tile_lock.png` | 잠긴 타일 | 176×183 | ○ |
+| <img src="stage/star_on.png" height="64"> | `star_on.png` | 별 | 32×31 | ○ |
+| <img src="stage/star_off.png" height="64"> | `star_off.png` | 빈 별 | 31×30 | ○ |
+| <img src="stage/arrow.png" height="64"> | `arrow.png` | 쪽 넘기기 | 107×107 | ○ |
+| <img src="stage/dot_on.png" height="64"> | `dot_on.png` | 현재 쪽 | 37×37 | ○ |
+| <img src="stage/dot_off.png" height="64"> | `dot_off.png` | 다른 쪽 | 37×37 | ○ |
+| <img src="stage/num_0.png" height="64"> | `num_0.png` | 숫자 0 | 36×54 | ○ |
+| <img src="stage/num_1.png" height="64"> | `num_1.png` | 숫자 1 | 29×54 | ○ |
+| <img src="stage/num_2.png" height="64"> | `num_2.png` | 숫자 2 | 42×54 | ○ |
+| <img src="stage/num_3.png" height="64"> | `num_3.png` | 숫자 3 | 41×54 | ○ |
+| <img src="stage/num_4.png" height="64"> | `num_4.png` | 숫자 4 | 40×54 | ○ |
+| <img src="stage/num_5.png" height="64"> | `num_5.png` | 숫자 5 | 42×54 | ○ |
+| <img src="stage/num_6.png" height="64"> | `num_6.png` | 숫자 6 | 39×54 | ○ |
+| <img src="stage/num_7.png" height="64"> | `num_7.png` | 숫자 7 | 38×54 | ○ |
+| <img src="stage/num_8.png" height="64"> | `num_8.png` | 숫자 8 | 40×54 | ○ |
+| <img src="stage/num_9.png" height="64"> | `num_9.png` | 숫자 9 | 38×54 | ○ |

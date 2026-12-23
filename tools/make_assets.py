@@ -56,3 +56,40 @@ save('parts/board',np.concatenate([g[:a],n,g[b:]],0))
 s=A['paper_frame'];h,w=s.shape[:2];c=34;mid=s[c:h-c];n=5;t=np.concatenate([mid[::-1] if i%2 else mid for i in range(n)],0)
 lo=np.median(mid[:,40:-40,:3].reshape(-1,3),0);fx=np.clip((np.minimum(np.arange(w),w-1-np.arange(w))-26)/14,0,1)[None,:,None];t[...,:3]=t[...,:3]*(1-fx)+(lo+paper(t.shape[0],w))*fx
 top,bot=s[:c].copy(),s[h-c:].copy();o=np.concatenate([top,t,bot],0);save('parts/frame_tall',o)
+
+# ══ 스테이지 선택 화면 (src/received/stage_select.png) ══
+from PIL import Image, ImageDraw, ImageFont
+os.makedirs(ROOT+'/assets/stage',exist_ok=True)
+Q=cv2.imread(ROOT+'/src/received/stage_select.png').astype(np.float32);pg=grainer(A['paper_frame'][30:140,40:360,:3])
+cream=np.median(Q[985:1040,700:850].reshape(-1,3),0)
+def fill(im,m,col,amp=.8,s=1.5):
+    a=np.clip(blur(m,s)*1.5,0,1)[...,None];return im*(1-a)+(col+pg(*m.shape)*amp)*a
+def piece(b,t=34,op=2,col=None):
+    c=Q[b[1]:b[3],b[0]:b[2]];m=np.abs(blur(c,.7)-(cream if col is None else col)).max(2)>t;m=ni.binary_closing(np.pad(m,8),iterations=3);l,n=ni.label(ni.binary_fill_holes(m));m=l==1+np.argmax(ni.sum(l>0,l,range(1,n+1)));m=ni.binary_opening(ni.binary_fill_holes(m),iterations=op)[8:-8,8:-8]
+    return c.copy(),np.clip((blur(m,.8)-.45)*1.8,0,1)
+rgba=lambda c,a:np.dstack([c,a*255])
+# 타일: 숫자와 별을 지운 빈 타일
+c,a=piece((144,416,330,606));OA=a;m=np.zeros(a.shape,bool);m[450-416:558-416,184-144:290-144]=True;save('stage/tile_open',trim(rgba(fill(c,m,np.median(c[100:104,42:130].reshape(-1,3),0)),a)))
+c,a=Q[795:985,512:698].copy(),OA;m=np.zeros(a.shape,bool);m[830-795:888-795,566-512:642-512]=True;save('stage/tile_lock',trim(rgba(fill(c,m,np.median(c[96:99,42:130].reshape(-1,3),0),.5),a)))
+c,a=piece((183,520,219,557),45,1);save('stage/star_on',trim(rgba(c,a)));c,a=piece((954,709,990,746),35,1);save('stage/star_off',trim(rgba(c,a)))
+def circ(x,y,r):
+    b=Q[y-r-2:y+r+3,x-r-2:x+r+3];yy,xx=np.mgrid[-r-2:r+3,-r-2:r+3];return rgba(b,np.clip(r-np.hypot(xx,yy)+.5,0,1))
+save('stage/arrow',circ(1125,698,51));save('stage/dot_on',circ(551,1012,16));save('stage/dot_off',circ(598,1012,16))
+# 숫자 0~9: 원본 숫자를 그대로 따서 1~50을 조합한다
+for d,(x0,y0,x1,y1) in {1:(224,455,251,505),2:(402,454,442,505),3:(583,454,622,506),4:(764,454,802,505),5:(951,454,991,506),6:(219,644,256,694),7:(408,644,444,694),8:(582,642,620,694),9:(767,643,803,694),0:(966,644,1000,693)}.items():
+    c=Q[y0-2:y0+52,x0-1:x1+1];al=np.clip((200-c[...,1])/130,0,1);k=(al>.9)[...,None];co=np.where(k,c,np.median(c[al>.9],0));save(f'stage/num_{d}',rgba(co,al))
+# 배경: 타일·화살표·점을 지운 판
+B_=Q.copy()
+for x0,x1 in((14,150),(1062,1186)): B_[632:766,x0:x1]=B_[498:632,x0:x1]
+yy,xx=np.mgrid[0:Q.shape[0],0:Q.shape[1]];m=(xx>140)&(xx<1066)&(yy>=415)&(yy<995)&~((xx<209)&(yy>963))&~((xx>985)&(yy>978));m|=(xx>525)&(xx<675)&(yy>985)&(yy<1040)
+f=cream+pg(*m.shape)*.9;a=np.clip(blur(ni.binary_erosion(m,iterations=3),2.2),0,1)[...,None];B_=B_*(1-a)+f*a;save('stage/stage_bg',B_)
+# ══ 버튼 글자 새기기: 휴대폰 글자 크기 설정과 상관없이 늘 맞는다 ══
+def word(base,text,box_,out):
+    im=Image.open(f'{ROOT}/assets/parts/{base}.png').convert('RGBA');z=4;x0,y0,x1,y1=box_;s=90
+    while True:
+        f=ImageFont.truetype(ROOT+'/src/fonts/Lobster-Regular.ttf',s*z);b=f.getbbox(text)
+        if b[2]-b[0]<=(x1-x0)*z and b[3]-b[1]<=(y1-y0)*z:break
+        s-=1
+    M=Image.new('L',(im.width*z,im.height*z));ImageDraw.Draw(M).text((((x0+x1)*z-b[0]-b[2])/2,((y0+y1)*z-b[1]-b[3])/2),text,font=f,fill=255);M=np.array(M.resize(im.size,Image.LANCZOS),np.float32)/255
+    n=np.array(im,np.float32);col=np.array([170,28,30.])+paper(*M.shape)[...,::-1]*1.1;n[...,:3]=n[...,:3]*(1-M[...,None])+col*M[...,None];Image.fromarray(np.clip(n,0,255).astype('uint8')).save(f'{ROOT}/assets/buttons/{out}.png')
+word('start_blank','Next',(150,22,286,76),'next');word('start_blank','Resume',(150,16,304,84),'resume');word('blank','Home',(70,20,278,72),'home')
