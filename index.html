@@ -101,10 +101,10 @@ h2{margin:0 0 5px;font:21px/1.2 var(--sign);color:var(--ink)}
   <button id="bPause" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
 </header>
 <main id="menu">
-  <section id="cover"><canvas id="hero" aria-hidden="true"></canvas><h1>버블 슈터</h1></section>
+  <section id="cover"><canvas id="hero" aria-hidden="true"></canvas><h1>Fruit Bubble Shooter</h1></section>
   <section id="panel">
-    <div id="row"><button id="start" class="main">시작</button><button id="sound" aria-pressed="true"></button></div>
-    <div><h2>레벨 선택</h2><div id="levels"></div></div>
+    <div id="row"><button id="start" class="main">START</button><button id="sound" aria-pressed="true"></button></div>
+    <div><h2>CHOOSE YOUR LEVEL</h2><div id="levels"></div></div>
     <div id="themeBox" hidden><h2>공 테마</h2><div id="themes"></div></div>
     <p id="help"></p>
   </section>
@@ -142,7 +142,7 @@ const LEVELS = [
       공 6종은 색뿐 아니라 모양·무늬도 다르게 해야 한다. 공의 충돌 크기는 그림과 무관하다. */
 const THEMES = [
   {
-    id: 'fruitcake', name: '과일 케이크',
+    id: 'fruitcake', name: 'Vintage Fruit Cake',
     ui: { page: '#263d5b', panel: '#fff4df', ink: '#283b58', sub: '#778094', key: '#fffaf0', accent: '#d94e58', accentInk: '#fffaf0', star: '#e2a744' },
     field: '#fff8e9', wall: '#d94e58', danger: '#d94e58', guide: '#7188a8', band: '#b63c4b',
     patterns: ['딸기', '블루베리', '레몬 단면', '키위 단면', '복숭아', '무화과 단면'],
@@ -803,10 +803,10 @@ function applyTheme() {
   document.querySelector('meta[name=theme-color]').content = theme.ui.page;
 }
 function buildMenu() {
-  $('start').textContent = `시작 (${nextToPlay()}레벨)`;
+  $('start').textContent = `START · LEVEL ${nextToPlay()}`;
   $('levels').innerHTML = LEVELS.map((_, i) => {
     const b = save.best[i + 1];
-    return `<button data-level="${i + 1}" aria-label="${i + 1}레벨, ${b ? `별 ${b.stars}개, 최고 ${b.score}점` : '기록 없음'}"><b>${i + 1}</b><span class="star">${starsHtml(b ? b.stars : 0)}</span><span class="pt">${b ? num(b.score) : '0'}점</span></button>`;
+    return `<button data-level="${i + 1}" aria-label="${i + 1}레벨, ${b ? `별 ${b.stars}개, 최고 ${b.score}점` : '기록 없음'}"><b>${i + 1}</b><span class="star">${starsHtml(b ? b.stars : 0)}</span><span class="pt">${b ? num(b.score) : '0'} PTS</span></button>`;
   }).join('');
   $('themeBox').hidden = THEMES.length < 2;
   $('themes').innerHTML = THEMES.map(t => `<button data-theme-id="${t.id}" aria-pressed="${t === theme}"><canvas width="252" height="84"></canvas></button>`).join('');
@@ -816,8 +816,8 @@ function buildMenu() {
     [0, 1, 2].forEach(i => { g.save(); g.translate(21 + i * 42, 21); THEMES[n].draw(g, i, THEMES[n], 0); g.restore(); });
   });
   $('sound').setAttribute('aria-pressed', save.sound);
-  $('sound').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="${save.sound ? 'M16.5 9a4.5 4.5 0 010 6M19 6.5a8 8 0 010 11' : 'M17 10l4 4M21 10l-4 4'}"/></svg>${save.sound ? '소리 켜짐' : '소리 꺼짐'}`;
-  $('help').textContent = `화면을 누른 채 아래로 당겼다 놓으면 반대쪽으로 날아가요. 옆으로 끝까지 당기면 벽에 튕겨요. 같은 과일이 ${MATCH_MIN}개 이상 이어지면 떨어져요. 다음 과일을 톡 누르면 지금 과일과 바뀌어요.`;
+  $('sound').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="${save.sound ? 'M16.5 9a4.5 4.5 0 010 6M19 6.5a8 8 0 010 11' : 'M17 10l4 4M21 10l-4 4'}"/></svg>${save.sound ? 'SOUND ON' : 'SOUND OFF'}`;
+  $('help').textContent = `PULL BACK AND RELEASE TO SHOOT. AIM SIDEWAYS TO BANK OFF THE WALLS. MATCH ${MATCH_MIN} OR MORE FRUITS TO CLEAR THEM. TAP THE NEXT FRUIT TO SWAP.`;
   drawHero();
 }
 /* 시작 화면 그림: 케이크 한 조각, 물결 테두리 라벨, 리본. 옛 냉동 파이 상자의 구성을 참고했다. */
@@ -830,9 +830,9 @@ function drawHero(){
   const fruit=(i,x,y,r,a)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(r/27,r/27);drawFruit(g,i,theme,0);g.restore();};
   if(wide){fruit(0,w*.46,h*.30,u*.18,-.18);fruit(2,w*.88,h*.25,u*.16,.15);fruit(3,w*.91,h*.78,u*.15,-.12);fruit(5,w*.53,h*.80,u*.14,.18);}
   else{fruit(0,w*.20,h*.34,u*.16,-.16);fruit(2,w*.82,h*.32,u*.14,.15);fruit(3,w*.18,h*.73,u*.14,-.1);fruit(5,w*.84,h*.77,u*.14,.16);}
-  const tx=wide?w*.25:w*.5,ty=wide?h*.43:h*.22,max=wide?w*.40:w*.76;g.save();g.translate(tx,ty);g.textAlign='center';g.textBaseline='middle';g.font='bold '+Math.max(19,Math.min(u*.13,max*.17))+'px '+FONT;g.fillStyle='#f4c978';g.fillText('LOVELY',0,-u*.10);
-  g.font='bold '+Math.max(27,Math.min(u*.2,max*.25))+'px '+FONT;g.lineWidth=3;g.strokeStyle='#fff4df';g.fillStyle='#d94e58';g.strokeText('FRUIT',0,u*.04);g.fillText('FRUIT',0,u*.04);g.font=Math.max(12,Math.min(u*.065,max*.09))+'px '+FONT;g.fillStyle='#fff4df';g.fillText('BUBBLE CLUB',0,u*.16);
-  const rw=Math.min(max*.92,u*.55),rh=Math.max(22,u*.12),ry=u*.30;g.fillStyle='#f7e7c8';g.fillRect(-rw/2,ry-rh/2,rw,rh);g.strokeStyle='#d94e58';g.lineWidth=1.5;g.strokeRect(-rw/2+3,ry-rh/2+3,rw-6,rh-6);g.font=Math.max(11,Math.min(u*.06,rw*.09))+'px '+FONT;g.fillStyle='#314c70';g.fillText('과일 디저트 슈터',0,ry);g.restore();
+  const tx=wide?w*.25:w*.5,ty=wide?h*.43:h*.22,max=wide?w*.40:w*.76;g.save();g.translate(tx,ty);g.textAlign='center';g.textBaseline='middle';g.font='bold '+Math.max(19,Math.min(u*.13,max*.17))+'px '+FONT;g.fillStyle='#f4c978';g.fillText('VINTAGE',0,-u*.10);
+  g.font='bold '+Math.max(27,Math.min(u*.2,max*.25))+'px '+FONT;g.lineWidth=3;g.strokeStyle='#fff4df';g.fillStyle='#d94e58';g.strokeText('FRUIT',0,u*.04);g.fillText('FRUIT',0,u*.04);g.font=Math.max(12,Math.min(u*.065,max*.09))+'px '+FONT;g.fillStyle='#fff4df';g.fillText('BUBBLE SHOOTER',0,u*.16);
+  const rw=Math.min(max*.92,u*.55),rh=Math.max(22,u*.12),ry=u*.30;g.fillStyle='#f7e7c8';g.fillRect(-rw/2,ry-rh/2,rw,rh);g.strokeStyle='#d94e58';g.lineWidth=1.5;g.strokeRect(-rw/2+3,ry-rh/2+3,rw-6,rh-6);g.font=Math.max(11,Math.min(u*.06,rw*.09))+'px '+FONT;g.fillStyle='#314c70';g.fillText('MATCH THE FRUITS & CLEAR THE BUBBLES!',0,ry);g.restore();
 }
 let popupAt = 0;
 function showPopup(kind) {
