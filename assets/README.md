@@ -31,6 +31,7 @@
 | <img src="buttons/next.png" height="64"> | `next.png` | Next (빈 판에 글자를 새김) | 376×109 | ○ |
 | <img src="buttons/resume.png" height="64"> | `resume.png` | Resume (빈 판에 글자를 새김) | 376×109 | ○ |
 | <img src="buttons/home.png" height="64"> | `home.png` | Home (빈 판에 글자를 새김) | 348×101 | ○ |
+| <img src="buttons/install.png" height="64"> | `install.png` | Install App (빈 판에 글자를 새김) | 348×101 | ○ |
 | <img src="buttons/menu.png" height="64"> | `menu.png` | Menu | 348×101 | ○ |
 | <img src="buttons/pause.png" height="64"> | `pause.png` | 일시정지 | 111×108 | ○ |
 | <img src="buttons/sound.png" height="64"> | `sound.png` | 소리 | 108×107 | ○ |

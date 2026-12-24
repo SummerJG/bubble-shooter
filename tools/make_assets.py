@@ -93,3 +93,21 @@ def word(base,text,box_,out):
     M=Image.new('L',(im.width*z,im.height*z));ImageDraw.Draw(M).text((((x0+x1)*z-b[0]-b[2])/2,((y0+y1)*z-b[1]-b[3])/2),text,font=f,fill=255);M=np.array(M.resize(im.size,Image.LANCZOS),np.float32)/255
     n=np.array(im,np.float32);col=np.array([170,28,30.])+paper(*M.shape)[...,::-1]*1.1;n[...,:3]=n[...,:3]*(1-M[...,None])+col*M[...,None];Image.fromarray(np.clip(n,0,255).astype('uint8')).save(f'{ROOT}/assets/buttons/{out}.png')
 word('start_blank','Next',(150,22,286,76),'next');word('start_blank','Resume',(150,16,304,84),'resume');word('blank','Home',(70,20,278,72),'home')
+
+# ══ 앱 아이콘과 설치 버튼 ══
+from PIL import ImageFilter
+os.makedirs(ROOT+'/icons',exist_ok=True)
+def app_icon(n,full):
+    S=1024;im=Image.new('RGBA',(S,S));nv=Image.open(ROOT+'/assets/parts/navy_plain.png').convert('RGB').crop((40,10,300,270)).resize((S,S),Image.LANCZOS);im.paste(nv)
+    k=.8 if full else 1.;c=S/2;d=ImageDraw.Draw(im)                       # 마스크형은 바깥이 잘려도 되게 가운데로 모은다
+    pts=[(c+k*np.cos(t)*(405+30*abs(np.cos(4*t))),c+k*np.sin(t)*(405+30*abs(np.cos(4*t)))) for t in np.linspace(0,2*np.pi,721)]
+    d.polygon([(x,y+16*k) for x,y in pts],fill=(18,34,62));d.polygon(pts,fill=(170,28,30));q=[(c+(x-c)*.945,c+(y-c)*.945) for x,y in pts]
+    m=Image.new('L',(S,S));ImageDraw.Draw(m).polygon(q,fill=255);p=np.clip(np.array([248,228,192.])+paper(S//2,S//2)[...,::-1].repeat(2,0).repeat(2,1),0,255).astype('uint8');im.paste(Image.fromarray(p),(0,0),m)
+    ck=Image.open(ROOT+'/assets/main/cake.png').convert('RGBA');w=int(690*k);h=w*ck.height//ck.width;ck=ck.resize((w,h),Image.LANCZOS).filter(ImageFilter.UnsharpMask(3,90,2))
+    x,y=int(c-w/2),int(c-h/2-8*k);sh=Image.new('RGBA',(S,S));sh.paste((60,20,10,120),(x,y+int(14*k)),ck.split()[3]);im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)));im.alpha_composite(ck,(x,y))
+    if not full:
+        r=Image.new('L',(S,S));ImageDraw.Draw(r).rounded_rectangle((0,0,S-1,S-1),200,fill=255);im.putalpha(r)
+    return im.resize((n,n),Image.LANCZOS)
+app_icon(512,0).save(ROOT+'/icons/icon-512.png',optimize=True);app_icon(192,0).save(ROOT+'/icons/icon-192.png',optimize=True)
+app_icon(512,1).convert('RGB').save(ROOT+'/icons/maskable-512.png',optimize=True);app_icon(180,1).convert('RGB').save(ROOT+'/icons/apple-touch-icon.png',optimize=True)
+word('blank','Install App',(44,20,304,78),'install')

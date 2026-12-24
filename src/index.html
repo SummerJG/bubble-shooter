@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>버블 슈터</title>
-<meta name="claude:search" content="당겨서 쏘는 버블 슈터 웹게임. 새총처럼 당겼다 놓아 같은 공을 3개 이상 이어 떨어뜨리고, 쌓인 공을 모두 없애면 클리어한다. 10개 레벨, 딸기·블루베리·레몬·키위·복숭아·무화과 버블, 빈티지 디저트 포스터 그림. 버블슛, 퍼즐버블류 퍼즐 게임, bubble shooter.">
+<meta name="claude:search" content="당겨서 쏘는 버블 슈터 웹게임. 새총처럼 당겼다 놓아 같은 공을 3개 이상 이어 떨어뜨리고, 쌓인 공을 모두 없애면 클리어한다. 50개 스테이지, 딸기·블루베리·레몬·키위·복숭아·무화과 버블, 빈티지 디저트 포스터 그림. 버블슛, 퍼즐버블류 퍼즐 게임, bubble shooter.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#28456b">
 <meta name="format-detection" content="telephone=no">
@@ -22,6 +22,7 @@ button:focus-visible{outline:3px solid var(--navy);outline-offset:2px;border-rad
 /* 그림 버튼: 글자까지 그림에 새겨져 있어 휴대폰 글자 크기 설정과 상관없이 늘 맞는다. */
 .ib{display:block;background:center/100% 100% no-repeat}
 .b-retry{background-image:var(--a-retry);aspect-ratio:353/106}.b-menu{background-image:var(--a-menu);aspect-ratio:348/101}.b-home{background-image:var(--a-home);aspect-ratio:348/101}
+.b-install{background-image:var(--a-install)}
 .b-start{background-image:var(--a-start);aspect-ratio:376/109}.b-next{background-image:var(--a-next);aspect-ratio:376/109}.b-resume{background-image:var(--a-resume);aspect-ratio:376/109}
 .b-round{background-image:var(--a-sound);aspect-ratio:1;position:relative}.b-round[aria-pressed=false]::after{content:'';position:absolute;left:18%;top:46%;width:64%;height:8%;border-radius:9px;background:var(--accent);box-shadow:0 0 0 2px #f8e4c0;transform:rotate(-45deg)}
 .frame{border:20px solid transparent;border-image:var(--a-tall) 26 fill/22px stretch}
@@ -42,6 +43,7 @@ button:focus-visible{outline:3px solid var(--navy);outline-offset:2px;border-rad
 #cover,#stages{position:absolute;left:0;top:0;width:100%;height:100%}
 #poster{position:absolute;background:var(--a-poster) center/100% 100%;filter:drop-shadow(0 4px 9px rgba(50,15,10,.5))}
 #start{position:absolute;left:14%;width:72%;bottom:3.6%}
+#install{position:absolute;right:21%;top:1.2%;width:33%;min-height:44px;background-size:100% auto}
 #sound{position:absolute;right:4%;top:2.2%;width:13.5%;min-width:44px}
 #stages button{position:absolute;border-radius:24px}
 h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
@@ -68,7 +70,7 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 </header>
 <main id="menu">
   <canvas id="mback" aria-hidden="true"></canvas>
-  <section id="cover"><h1>Fruit Bubble Shooter</h1><div id="poster"><button id="start" class="ib b-start" aria-label="Start"></button><button id="sound" class="ib b-round" aria-label="Sound"></button></div></section>
+  <section id="cover"><h1>Fruit Bubble Shooter</h1><div id="poster"><button id="start" class="ib b-start" aria-label="Start"></button><button id="install" class="ib b-install" aria-label="Install App" hidden></button><button id="sound" class="ib b-round" aria-label="Sound"></button></div></section>
   <section id="stages" aria-label="Stage Select" hidden></section>
 </main>
 <div id="shade" hidden><div id="pop" class="frame" role="dialog" aria-modal="true" aria-labelledby="popTitle"></div></div>
@@ -885,6 +887,15 @@ $('stages').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || G.state !== 'menu' || (swipe && swipe.done)) return;
   if (b.dataset.level) startLevel(+b.dataset.level); else if (b.dataset.turn) turnPage(+b.dataset.turn); else goMenu('title');
 });
+/* 앱 설치(홈 화면에 추가). 웹 주소로 열었을 때만 켜지고, 파일로 열거나 다른 사이트 안에 끼워 넣으면 아무 일도 하지 않는다. */
+let askInstall = null;
+if (/^https?:$/.test(location.protocol) && window.top === window.self) {
+  [['manifest', 'manifest.webmanifest'], ['icon', 'icons/icon-192.png'], ['apple-touch-icon', 'icons/apple-touch-icon.png']].forEach(([rel, href]) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* 설치 없이도 게임은 된다 */ });
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); askInstall = e; $('install').hidden = false; });
+addEventListener('appinstalled', () => { askInstall = null; $('install').hidden = true; });
+$('install').addEventListener('click', () => { const e = askInstall; askInstall = null; $('install').hidden = true; if (e) e.prompt(); });
 $('sound').addEventListener('click', () => { save.sound = !save.sound; writeSave(); buildMenu(); SFX.swap(); });
 addEventListener('keydown', e => { if (e.key !== 'Escape' || e.repeat) return; if (G.state === 'menu') { if (menu.page === 'stages') goMenu('title'); return; } if (G.state === 'paused') resume(); else pause(); });
 

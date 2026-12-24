@@ -5,6 +5,7 @@
 | 위치 | 내용 |
 |---|---|
 | `index.html` | 완성된 게임. 그림과 글꼴이 모두 들어 있음 |
+| `manifest.webmanifest`, `sw.js`, `icons/` | 휴대폰 설치(홈 화면 추가)와 오프라인 실행용. 웹 주소로 열 때만 쓰임 |
 | `assets/` | 게임 그림. [목록 보기](assets/README.md) |
 | `src/received/` | 받은 원본 이미지 |
 | `src/index.html` | 그림을 넣기 전의 코드. 고칠 때는 이 파일을 고침 |
